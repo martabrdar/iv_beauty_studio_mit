@@ -1,0 +1,112 @@
+import '../../models/booking.dart';
+import '../../utils/formatters.dart';
+import '../api_client.dart';
+import '../api_config.dart';
+import '../mock_database.dart';
+
+/// Kreiranje, pregled, izmena i otkazivanje termina.
+class BookingRepository {
+  BookingRepository({ApiClient? client}) : _client = client ?? ApiClient();
+
+  final ApiClient _client;
+  final MockDatabase _db = MockDatabase.instance;
+
+  List<Booking> _parse(dynamic data) =>
+      (data as List).map((e) => Booking.fromJson(e)).toList();
+
+  Future<List<Booking>> getMyBookings(String userId) async {
+    if (!ApiConfig.useMockData) {
+      return _parse(await _client.get(ApiConfig.myBookings));
+    }
+    await _db.delay();
+    return _db.bookings.where((b) => b.userId == userId).toList();
+  }
+
+  /// Svi termini – samo za administratora.
+  Future<List<Booking>> getAllBookings() async {
+    if (!ApiConfig.useMockData) {
+      return _parse(await _client.get(ApiConfig.bookings));
+    }
+    await _db.delay();
+    return List.of(_db.bookings);
+  }
+
+  /// Zauzeti termini tehničara za izabrani dan (da bi se onemogućili u prikazu).
+  Future<List<DateTime>> getTakenSlots(String technicianId, DateTime day) async {
+    if (!ApiConfig.useMockData) {
+      final data = await _client.get(ApiConfig.takenSlots(technicianId, day)) as List;
+      return data.map((e) => DateTime.parse(e.toString())).toList();
+    }
+    await _db.delay(250);
+    return _db.bookings
+        .where((b) =>
+            b.technicianId == technicianId &&
+            b.isActive &&
+            Formatters.isSameDay(b.dateTime, day))
+        .map((b) => b.dateTime)
+        .toList();
+  }
+
+  Future<Booking> createBooking(Booking booking) async {
+    if (!ApiConfig.useMockData) {
+      return Booking.fromJson(await _client.post(ApiConfig.bookings, booking.toJson()));
+    }
+    await _db.delay(600);
+    _ensureSlotFree(booking.technicianId, booking.dateTime);
+    final created = booking.copyWith(id: _db.newId());
+    _db.bookings.add(created);
+    return created;
+  }
+
+  Future<Booking> cancelBooking(String id) async {
+    if (!ApiConfig.useMockData) {
+      return Booking.fromJson(await _client.put(ApiConfig.cancelBooking(id)));
+    }
+    return _update(id, (b) => b.copyWith(status: BookingStatus.otkazano));
+  }
+
+  /// Izmena termina – korisnik bira novi datum i vreme.
+  Future<Booking> rescheduleBooking(String id, DateTime newDateTime) async {
+    if (!ApiConfig.useMockData) {
+      return Booking.fromJson(
+        await _client.put(ApiConfig.booking(id), {'date': newDateTime.toIso8601String()}),
+      );
+    }
+    final current = _db.bookings.firstWhere((b) => b.id == id);
+    _ensureSlotFree(current.technicianId, newDateTime, ignoreId: id);
+    return _update(id, (b) => b.copyWith(dateTime: newDateTime, status: BookingStatus.zakazano));
+  }
+
+  /// Administrator menja status (potvrđen, završen, otkazan).
+  Future<Booking> updateStatus(String id, BookingStatus status) async {
+    if (!ApiConfig.useMockData) {
+      return Booking.fromJson(
+        await _client.put(ApiConfig.bookingStatus(id), {'status': status.value}),
+      );
+    }
+    return _update(id, (b) => b.copyWith(status: status));
+  }
+
+  // ---------- pomoćne metode za mock ----------
+
+  Future<Booking> _update(String id, Booking Function(Booking) change) async {
+    await _db.delay();
+    final index = _db.bookings.indexWhere((b) => b.id == id);
+    if (index == -1) throw const ApiException('Termin nije pronađen.');
+    final updated = change(_db.bookings[index]);
+    _db.bookings[index] = updated;
+    return updated;
+  }
+
+  /// Sprečava dvostruko zakazivanje istog tehničara u isto vreme.
+  void _ensureSlotFree(String technicianId, DateTime dateTime, {String? ignoreId}) {
+    final taken = _db.bookings.any((b) =>
+        b.id != ignoreId &&
+        b.technicianId == technicianId &&
+        b.isActive &&
+        b.dateTime == dateTime);
+    if (taken) {
+      throw const ApiException('Izabrani termin je u međuvremenu zauzet. Izaberite drugi.');
+    }
+  }
+}
