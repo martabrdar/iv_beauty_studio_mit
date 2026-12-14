@@ -1,9 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import 'providers/admin_provider.dart';
+import 'providers/auth_provider.dart';
+import 'providers/booking_provider.dart';
+import 'providers/services_provider.dart';
 import 'theme/app_theme.dart';
 
 void main() {
-  runApp(const IvBeautyApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthProvider()..loadSession()),
+        ChangeNotifierProvider(create: (_) => ServicesProvider()..loadAll()),
+        ChangeNotifierProvider(create: (_) => BookingProvider()),
+        ChangeNotifierProvider(create: (_) => AdminProvider()),
+      ],
+      child: const IvBeautyApp(),
+    ),
+  );
 }
 
 class IvBeautyApp extends StatelessWidget {
@@ -11,13 +26,15 @@ class IvBeautyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final count = context.watch<ServicesProvider>().services.length;
+
     return MaterialApp(
       title: 'IV beauty studio',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,
       home: Scaffold(
         body: Center(
-          child: Text('IV beauty studio', style: AppTheme.serif(size: 32)),
+          child: Text('Učitano usluga: $count', style: AppTheme.serif(size: 28)),
         ),
       ),
     );
