@@ -35,6 +35,18 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
 
+# Upravljanje stanjem aplikacije
+  provider: ^6.1.2
+
+  # Fontovi (Cormorant Garamond + Montserrat)
+  google_fonts: ^6.2.1
+
+  # HTTP komunikacija sa backend-om
+  http: ^1.2.2
+  
+  # Čuvanje sesije prijavljenog korisnika
+  shared_preferences: ^2.3.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
