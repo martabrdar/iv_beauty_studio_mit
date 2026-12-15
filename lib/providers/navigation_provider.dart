@@ -13,11 +13,13 @@ class AppTab {
 }
 
 /// Prebacivanje između tabova iz bilo kog ekrana
+/// (npr. dugme "Zakaži termin" na početnoj strani otvara tab za zakazivanje).
 class NavigationProvider extends ChangeNotifier {
   int _currentTab = AppTab.home;
   SalonService? _pendingBookingService;
 
   int get currentTab => _currentTab;
+  bool get hasPendingBookingService => _pendingBookingService != null;
 
   void setTab(int index) {
     if (index == _currentTab) return;
