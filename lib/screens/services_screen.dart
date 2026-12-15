@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/salon_service.dart';
+import '../navigation/app_routes.dart';
 import '../providers/navigation_provider.dart';
 import '../providers/services_provider.dart';
 import '../theme/app_colors.dart';
@@ -76,6 +77,11 @@ class ServicesScreen extends StatelessWidget {
                   final service = services[index];
                   return ServiceCard(
                     service: service,
+                    onTap: () => Navigator.pushNamed(
+                      context,
+                      AppRoutes.serviceDetail,
+                      arguments: service.id,
+                    ),
                     onBook: () => navigation.openBooking(service),
                   );
                 },

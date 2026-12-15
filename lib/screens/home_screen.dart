@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/technician.dart';
+import '../navigation/app_routes.dart';
 import '../providers/navigation_provider.dart';
 import '../providers/services_provider.dart';
 import '../theme/app_colors.dart';
@@ -56,6 +57,11 @@ class HomeScreen extends StatelessWidget {
                     child: ServiceCard(
                       service: service,
                       compact: true,
+                      onTap: () => Navigator.pushNamed(
+                        context,
+                        AppRoutes.serviceDetail,
+                        arguments: service.id,
+                      ),
                       onBook: () => navigation.openBooking(service),
                     ),
                   );
