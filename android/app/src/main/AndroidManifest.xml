@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="iv_beauty_studio_mit"
+        android:label="iv_beauty_studio_mit" 
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
