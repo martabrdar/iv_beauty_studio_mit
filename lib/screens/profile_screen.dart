@@ -213,6 +213,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ],
         ),
       ),
+      if (user.isAdmin) ...[
+        const SizedBox(height: 12),
+        GoldButton(
+          label: 'Admin panel',
+          icon: Icons.admin_panel_settings_outlined,
+          onPressed: () => Navigator.pushNamed(context, AppRoutes.adminDashboard),
+        ),
+      ],
       const SizedBox(height: 20),
       SegmentToggle(
         labels: ['Predstojeći (${bookings.upcoming.length})', 'Prošli (${bookings.past.length})'],

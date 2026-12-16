@@ -44,7 +44,12 @@ class _LoginScreenState extends State<LoginScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Dobrodošli, ${user.name}!')),
       );
-      Navigator.pop(context, true);
+      if (user.isAdmin) {
+        // administrator odmah ide na admin panel
+        Navigator.pushReplacementNamed(context, AppRoutes.adminDashboard);
+      } else {
+        Navigator.pop(context, true);
+      }
     } catch (e) {
       setState(() => _error = e.toString());
     }
