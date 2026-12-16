@@ -34,13 +34,14 @@ class ServicesProvider extends ChangeNotifier {
     return _services.where((s) => s.category == _selectedCategory).toList();
   }
 
+  /// Sve usluge označene kao istaknute (admin ih bira u formi za uslugu).
   List<SalonService> get featuredServices =>
-      _services.where((s) => s.featured).take(4).toList();
+      _services.where((s) => s.featured).toList();
 
   SalonService? serviceById(String id) =>
       _services.where((s) => s.id == id).firstOrNull;
 
-  /// Samo tehničari koji obavljaju datu kategoriju usluge
+  /// Samo tehničari koji obavljaju datu kategoriju usluge.
   List<Technician> techniciansFor(String category) =>
       _technicians.where((t) => t.canPerform(category)).toList();
 
@@ -92,7 +93,7 @@ class ServicesProvider extends ChangeNotifier {
     await loadReviews(serviceId);
   }
 
-  // RUD za administratora
+  // CRUD za administratora
 
   Future<void> createService(SalonService service) async {
     final created = await _repository.createService(service);
