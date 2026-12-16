@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/booking.dart';
+import '../../navigation/app_routes.dart';
 import '../../providers/booking_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
@@ -11,6 +12,7 @@ import '../../widgets/admin/stat_card.dart';
 import '../../widgets/booking/booking_card.dart';
 import '../../widgets/category_filter.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/gold_button.dart';
 import '../../widgets/section_header.dart';
 
 /// Admin dashboard: statistika salona i pregled svih termina
@@ -92,6 +94,33 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       icon: Icons.payments_outlined,
                       label: 'Prihod',
                       value: Formatters.price(provider.revenue),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: GoldButton(
+                        label: 'Usluge',
+                        icon: Icons.spa_outlined,
+                        outlined: true,
+                        compact: true,
+                        onPressed: () => Navigator.pushNamed(context, AppRoutes.adminServices),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: GoldButton(
+                        label: 'Korisnici',
+                        icon: Icons.people_outline,
+                        outlined: true,
+                        compact: true,
+                        onPressed: () => Navigator.pushNamed(context, AppRoutes.adminUsers),
+                      ),
                     ),
                   ],
                 ),
