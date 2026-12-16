@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/booking.dart';
+import '../../models/time_range.dart';
 import '../../providers/booking_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
@@ -34,7 +35,7 @@ class RescheduleSheet extends StatefulWidget {
 class _RescheduleSheetState extends State<RescheduleSheet> {
   DateTime? _date;
   DateTime? _time;
-  List<DateTime> _taken = [];
+  List<TimeRange> _busy = [];
   bool _loadingSlots = false;
   bool _saving = false;
   String? _error;
@@ -45,13 +46,15 @@ class _RescheduleSheetState extends State<RescheduleSheet> {
       _time = null;
       _loadingSlots = true;
     });
-    final taken = await context
-        .read<BookingProvider>()
-        .takenSlots(widget.booking.technicianId, date);
+    // sopstveni (trenutni) termin ne računamo kao zauzet
+    final busy = await context.read<BookingProvider>().busyTimes(
+          widget.booking.technicianId,
+          date,
+          ignoreBookingId: widget.booking.id,
+        );
     if (!mounted) return;
     setState(() {
-      // sopstveni (trenutni) termin ne računamo kao zauzet
-      _taken = taken.where((t) => !t.isAtSameMomentAs(widget.booking.dateTime)).toList();
+      _busy = busy;
       _loadingSlots = false;
     });
   }
@@ -103,7 +106,8 @@ class _RescheduleSheetState extends State<RescheduleSheet> {
               const SizedBox(height: 16),
               TimeSlotGrid(
                 day: _date!,
-                taken: _taken,
+                busy: _busy,
+                durationMin: widget.booking.durationMin,
                 selected: _time,
                 isLoading: _loadingSlots,
                 onSelected: (slot) => setState(() => _time = slot),

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/booking.dart';
 import '../models/salon_service.dart';
 import '../models/technician.dart';
+import '../models/time_range.dart';
 import '../navigation/app_routes.dart';
 import '../providers/auth_provider.dart';
 import '../providers/booking_provider.dart';
@@ -41,7 +42,7 @@ class _BookingScreenState extends State<BookingScreen> {
   DateTime? _time;
   PaymentMethod? _payment;
 
-  List<DateTime> _taken = [];
+  List<TimeRange> _busy = [];
   bool _loadingSlots = false;
   bool _submitting = false;
 
@@ -51,7 +52,7 @@ class _BookingScreenState extends State<BookingScreen> {
     super.dispose();
   }
 
-  // izbor u koracima
+  // ---------- izbor u koracima ----------
 
   void _selectService(SalonService? service) {
     setState(() {
@@ -80,10 +81,10 @@ class _BookingScreenState extends State<BookingScreen> {
   }
 
   Future<void> _loadTakenSlots() async {
-    final taken = await context.read<BookingProvider>().takenSlots(_technician!.id, _date!);
+    final busy = await context.read<BookingProvider>().busyTimes(_technician!.id, _date!);
     if (!mounted) return;
     setState(() {
-      _taken = taken;
+      _busy = busy;
       _loadingSlots = false;
     });
   }
@@ -96,7 +97,7 @@ class _BookingScreenState extends State<BookingScreen> {
       _date = null;
       _time = null;
       _payment = null;
-      _taken = [];
+      _busy = [];
     });
   }
 
@@ -106,7 +107,7 @@ class _BookingScreenState extends State<BookingScreen> {
     if (service != null && mounted) _selectService(service);
   }
 
-  // potvrda
+  // ---------- potvrda ----------
 
   Future<bool> _ensureLoggedIn() async {
     if (context.read<AuthProvider>().isLoggedIn) return true;
@@ -160,6 +161,7 @@ class _BookingScreenState extends State<BookingScreen> {
               technicianId: _technician!.id,
               technicianName: _technician!.name,
               dateTime: _time!,
+              durationMin: _service!.durationMin,
               price: _service!.price,
               note: _noteController.text.trim(),
               paymentMethod: _payment!,
@@ -200,7 +202,8 @@ class _BookingScreenState extends State<BookingScreen> {
     );
   }
 
-  // prikaz
+  // ---------- prikaz ----------
+
   @override
   Widget build(BuildContext context) {
     final navigation = context.watch<NavigationProvider>();
@@ -293,7 +296,8 @@ class _BookingScreenState extends State<BookingScreen> {
                   const SizedBox(height: 10),
                   TimeSlotGrid(
                     day: _date!,
-                    taken: _taken,
+                    busy: _busy,
+                    durationMin: _service!.durationMin,
                     selected: _time,
                     isLoading: _loadingSlots,
                     onSelected: (slot) => setState(() => _time = slot),
@@ -354,7 +358,11 @@ class _BookingScreenState extends State<BookingScreen> {
               ('Usluga', _service!.name),
               ('Tehničar', _technician!.name),
               ('Datum', Formatters.date(_time!)),
-              ('Vreme', Formatters.time(_time!)),
+              (
+                'Vreme',
+                '${Formatters.time(_time!)} – '
+                    '${Formatters.time(_time!.add(Duration(minutes: _service!.durationMin)))}',
+              ),
               ('Plaćanje', _payment!.label),
               if (_noteController.text.trim().isNotEmpty) ('Napomena', _noteController.text.trim()),
             ],

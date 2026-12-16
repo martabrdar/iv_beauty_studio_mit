@@ -1,6 +1,6 @@
 /// Konfiguracija komunikacije sa backend-om (Node.js + Express, port 5000).
 ///
-/// Dok backend za mobilnu aplikaciju nije povezan (KT3), [useMockData] je
+/// Dok backend za mobilnu aplikaciju nije povezan, [useMockData] je
 /// `true` i repozitorijumi koriste privremene podatke iz [MockDatabase].
 /// Za povezivanje sa serverom dovoljno je postaviti [useMockData] na `false`.
 class ApiConfig {
@@ -29,8 +29,10 @@ class ApiConfig {
   static String booking(String id) => '/api/bookings/$id';
   static String cancelBooking(String id) => '/api/bookings/$id/cancel';
   static String bookingStatus(String id) => '/api/bookings/$id/status';
-  static String takenSlots(String technicianId, DateTime day) =>
-      '/api/bookings/taken?technician=$technicianId&date=${day.toIso8601String().substring(0, 10)}';
+  static String busyTimes(String technicianId, DateTime day, {String? ignoreBookingId}) =>
+      '/api/bookings/busy?technician=$technicianId'
+      '&date=${day.toIso8601String().substring(0, 10)}'
+      '${ignoreBookingId != null ? '&ignore=$ignoreBookingId' : ''}';
 
   // Recenzije
   static String reviews(String serviceId) => '/api/reviews/$serviceId';

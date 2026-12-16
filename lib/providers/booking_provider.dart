@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/repositories/booking_repository.dart';
 import '../models/booking.dart';
+import '../models/time_range.dart';
 import '../utils/formatters.dart';
 
 /// Termini prijavljenog korisnika i (za administratora) svi termini salona.
@@ -28,7 +29,7 @@ class BookingProvider extends ChangeNotifier {
   List<Booking> get past => _myBookings.where((b) => !b.isUpcoming).toList()
     ..sort((a, b) => b.dateTime.compareTo(a.dateTime));
 
-  // statistika za admin dashboardu
+  // ---------- statistika za admin dashboard ----------
 
   int get totalCount => _allBookings.length;
 
@@ -45,7 +46,7 @@ class BookingProvider extends ChangeNotifier {
   List<Booking> get recentBookings => List.of(_allBookings)
     ..sort((a, b) => b.dateTime.compareTo(a.dateTime));
 
-  // učitavanje  
+  // ---------- učitavanje ----------
 
   Future<void> loadMyBookings(String userId) {
     return _load(() async => _myBookings = await _repository.getMyBookings(userId));
@@ -55,11 +56,15 @@ class BookingProvider extends ChangeNotifier {
     return _load(() async => _allBookings = await _repository.getAllBookings());
   }
 
-  Future<List<DateTime>> takenSlots(String technicianId, DateTime day) {
-    return _repository.getTakenSlots(technicianId, day);
+  Future<List<TimeRange>> busyTimes(
+    String technicianId,
+    DateTime day, {
+    String? ignoreBookingId,
+  }) {
+    return _repository.getBusyTimes(technicianId, day, ignoreBookingId: ignoreBookingId);
   }
 
-  // akcije
+  // ---------- akcije ----------
 
   Future<Booking> createBooking(Booking booking) async {
     final created = await _repository.createBooking(booking);
@@ -80,7 +85,7 @@ class BookingProvider extends ChangeNotifier {
     _replace(await _repository.updateStatus(id, status));
   }
 
-  /// Poziva se pri odjavi
+  /// Poziva se pri odjavi.
   void clear() {
     _myBookings = [];
     _allBookings = [];

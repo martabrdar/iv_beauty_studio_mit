@@ -47,7 +47,10 @@ class BookingCard extends StatelessWidget {
           if (showClient) _row(Icons.person_outline, booking.userName),
           _row(Icons.face_retouching_natural_outlined, 'Tehničar: ${booking.technicianName}'),
           _row(Icons.calendar_today_outlined, Formatters.date(booking.dateTime)),
-          _row(Icons.schedule, Formatters.time(booking.dateTime)),
+          _row(
+            Icons.schedule,
+            '${Formatters.time(booking.dateTime)} – ${Formatters.time(booking.endTime)}',
+          ),
           Row(
             children: [
               const Icon(Icons.payments_outlined, size: 15, color: AppColors.textMuted),

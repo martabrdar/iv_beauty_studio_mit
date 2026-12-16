@@ -1,4 +1,4 @@
-/// Status terminakoji se menja u toku procesa zakazivanja i nakon toga.
+/// Status termina – isti kao u modelu termina na backend-u.
 enum BookingStatus {
   zakazano('zakazano', 'Zakazan'),
   potvrdjeno('potvrdjeno', 'Potvrđen'),
@@ -18,7 +18,7 @@ enum BookingStatus {
   }
 }
 
-/// Način plaćanja koji korisnik bira
+/// Način plaćanja koji korisnik bira u petom koraku zakazivanja.
 enum PaymentMethod {
   paypal('paypal', 'PayPal'),
   uzivo('uzivo', 'Plaćanje uživo');
@@ -46,6 +46,7 @@ class Booking {
   final String technicianId;
   final String technicianName;
   final DateTime dateTime;
+  final int durationMin; // trajanje usluge, određuje kraj termina
   final int price;
   final String note;
   final PaymentMethod paymentMethod;
@@ -62,11 +63,14 @@ class Booking {
     required this.technicianName,
     required this.dateTime,
     required this.price,
+    this.durationMin = 60,
     this.note = '',
     this.paymentMethod = PaymentMethod.uzivo,
     this.isPaid = false,
     this.status = BookingStatus.zakazano,
   });
+
+  DateTime get endTime => dateTime.add(Duration(minutes: durationMin));
 
   bool get isActive =>
       status == BookingStatus.zakazano || status == BookingStatus.potvrdjeno;
@@ -83,7 +87,8 @@ class Booking {
       serviceName: json['serviceName'] ?? '',
       technicianId: (json['technician'] ?? '').toString(),
       technicianName: json['technicianName'] ?? '',
-      dateTime: DateTime.tryParse(json['date'] ?? '') ?? DateTime.now(),
+      dateTime: DateTime.tryParse(json['date'] ?? '')?.toLocal() ?? DateTime.now(),
+      durationMin: (json['duration'] as num?)?.toInt() ?? 60,
       price: (json['price'] as num?)?.toInt() ?? 0,
       note: json['note'] ?? '',
       paymentMethod: PaymentMethod.fromValue(json['paymentMethod']),
@@ -96,6 +101,7 @@ class Booking {
         'service': serviceId,
         'technician': technicianId,
         'date': dateTime.toIso8601String(),
+        'duration': durationMin,
         'note': note,
         'paymentMethod': paymentMethod.value,
         'isPaid': isPaid,
@@ -116,6 +122,7 @@ class Booking {
       technicianId: technicianId,
       technicianName: technicianName,
       dateTime: dateTime ?? this.dateTime,
+      durationMin: durationMin,
       price: price,
       note: note,
       paymentMethod: paymentMethod,

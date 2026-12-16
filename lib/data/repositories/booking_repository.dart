@@ -1,4 +1,5 @@
 import '../../models/booking.dart';
+import '../../models/time_range.dart';
 import '../../utils/formatters.dart';
 import '../api_client.dart';
 import '../api_config.dart';
@@ -31,19 +32,27 @@ class BookingRepository {
     return List.of(_db.bookings);
   }
 
-  /// Zauzeti termini tehničara za izabrani dan (da bi se onemogućili u prikazu).
-  Future<List<DateTime>> getTakenSlots(String technicianId, DateTime day) async {
+  /// Zauzeto vreme tehničarke za izabrani dan (od – do, prema trajanju usluge).
+  /// [ignoreBookingId] se koristi pri izmeni termina, da se ne računa sopstveni termin.
+  Future<List<TimeRange>> getBusyTimes(
+    String technicianId,
+    DateTime day, {
+    String? ignoreBookingId,
+  }) async {
     if (!ApiConfig.useMockData) {
-      final data = await _client.get(ApiConfig.takenSlots(technicianId, day)) as List;
-      return data.map((e) => DateTime.parse(e.toString())).toList();
+      final data = await _client.get(
+        ApiConfig.busyTimes(technicianId, day, ignoreBookingId: ignoreBookingId),
+      ) as List;
+      return data.map((e) => TimeRange.fromJson(e)).toList();
     }
     await _db.delay(250);
     return _db.bookings
         .where((b) =>
+            b.id != ignoreBookingId &&
             b.technicianId == technicianId &&
             b.isActive &&
             Formatters.isSameDay(b.dateTime, day))
-        .map((b) => b.dateTime)
+        .map((b) => TimeRange(b.dateTime, b.endTime))
         .toList();
   }
 
@@ -52,7 +61,7 @@ class BookingRepository {
       return Booking.fromJson(await _client.post(ApiConfig.bookings, booking.toJson()));
     }
     await _db.delay(600);
-    _ensureSlotFree(booking.technicianId, booking.dateTime);
+    _ensureSlotFree(booking.technicianId, booking.dateTime, booking.durationMin);
     final created = booking.copyWith(id: _db.newId());
     _db.bookings.add(created);
     return created;
@@ -73,7 +82,7 @@ class BookingRepository {
       );
     }
     final current = _db.bookings.firstWhere((b) => b.id == id);
-    _ensureSlotFree(current.technicianId, newDateTime, ignoreId: id);
+    _ensureSlotFree(current.technicianId, newDateTime, current.durationMin, ignoreId: id);
     return _update(id, (b) => b.copyWith(dateTime: newDateTime, status: BookingStatus.zakazano));
   }
 
@@ -98,13 +107,19 @@ class BookingRepository {
     return updated;
   }
 
-  /// Sprečava dvostruko zakazivanje istog tehničara u isto vreme.
-  void _ensureSlotFree(String technicianId, DateTime dateTime, {String? ignoreId}) {
+  /// Sprečava preklapanje termina iste tehničarke (uzima u obzir trajanje usluge).
+  void _ensureSlotFree(
+    String technicianId,
+    DateTime start,
+    int durationMin, {
+    String? ignoreId,
+  }) {
+    final end = start.add(Duration(minutes: durationMin));
     final taken = _db.bookings.any((b) =>
         b.id != ignoreId &&
         b.technicianId == technicianId &&
         b.isActive &&
-        b.dateTime == dateTime);
+        TimeRange(b.dateTime, b.endTime).overlaps(start, end));
     if (taken) {
       throw const ApiException('Izabrani termin je u međuvremenu zauzet. Izaberite drugi.');
     }

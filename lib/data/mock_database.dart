@@ -6,8 +6,7 @@ import '../models/technician.dart';
 
 /// PRIVREMENI izvor podataka dok se ne poveže backend
 ///
-/// Ima istu ulogu kao `products_list.js` u veb aplikaciji: omogućava da ceo
-/// frontend radi i da se testiraju svi tokovi.
+
 class MockDatabase {
   MockDatabase._() {
     _seedBookings();
@@ -194,6 +193,7 @@ class MockDatabase {
         technicianId: 't1',
         technicianName: 'Ivana',
         dateTime: at(-12, 10),
+        durationMin: 45,
         price: 1500,
         status: BookingStatus.zavrseno,
         isPaid: true,
@@ -207,6 +207,7 @@ class MockDatabase {
         technicianId: 't2',
         technicianName: 'Olga',
         dateTime: at(3, 12),
+        durationMin: 60,
         price: 2000,
         note: 'Molim bez jakih mirisa.',
         status: BookingStatus.potvrdjeno,
@@ -220,6 +221,7 @@ class MockDatabase {
         technicianId: 't1',
         technicianName: 'Ivana',
         dateTime: at(1, 11),
+        durationMin: 60,
         price: 2500,
         paymentMethod: PaymentMethod.paypal,
         isPaid: true,
@@ -233,6 +235,7 @@ class MockDatabase {
         technicianId: 't1',
         technicianName: 'Ivana',
         dateTime: at(0, 17),
+        durationMin: 30,
         price: 3000,
       ),
     ]);
