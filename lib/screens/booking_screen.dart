@@ -19,6 +19,7 @@ import '../widgets/booking/paypal_mock_dialog.dart';
 import '../widgets/booking/step_card.dart';
 import '../widgets/booking/technician_tile.dart';
 import '../widgets/booking/time_slot_grid.dart';
+import '../widgets/empty_state.dart';
 import '../widgets/gold_button.dart';
 import '../widgets/section_header.dart';
 
@@ -129,7 +130,9 @@ class _BookingScreenState extends State<BookingScreen> {
 
     await Navigator.pushNamed(context, AppRoutes.login);
     if (!mounted) return false;
-    return context.read<AuthProvider>().isLoggedIn;
+    final auth = context.read<AuthProvider>();
+    // administrator se može prijaviti, ali ne zakazuje termine
+    return auth.isLoggedIn && !auth.isAdmin;
   }
 
   Future<void> _confirm() async {
@@ -198,7 +201,6 @@ class _BookingScreenState extends State<BookingScreen> {
   }
 
   // prikaz
-
   @override
   Widget build(BuildContext context) {
     final navigation = context.watch<NavigationProvider>();
@@ -207,7 +209,26 @@ class _BookingScreenState extends State<BookingScreen> {
     }
 
     final servicesProvider = context.watch<ServicesProvider>();
-    final isLoggedIn = context.watch<AuthProvider>().isLoggedIn;
+    final auth = context.watch<AuthProvider>();
+    final isLoggedIn = auth.isLoggedIn;
+
+    // Administrator ne zakazuje termine – on njima upravlja iz admin panela.
+    if (auth.isAdmin) {
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(20, 28, 20, 40),
+        children: [
+          const SectionHeader(eyebrow: 'Online rezervacija', title: 'Zakaži termin'),
+          EmptyState(
+            icon: Icons.admin_panel_settings_outlined,
+            title: 'Prijavljeni ste kao administrator',
+            message: 'Termine zakazuju klijenti. Pregled termina i promenu '
+                'statusa imate u admin panelu.',
+            actionLabel: 'Admin panel',
+            onAction: () => Navigator.pushNamed(context, AppRoutes.adminDashboard),
+          ),
+        ],
+      );
+    }
 
     final step1Done = _service != null;
     final step2Done = _technician != null;
