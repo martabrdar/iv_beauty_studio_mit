@@ -72,7 +72,7 @@ class ServicesScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
               sliver: SliverList.separated(
                 itemCount: services.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 16),
+                separatorBuilder: (_, _) => const SizedBox(height: 16),
                 itemBuilder: (context, index) {
                   final service = services[index];
                   return ServiceCard(

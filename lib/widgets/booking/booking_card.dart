@@ -40,7 +40,7 @@ class BookingCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               StatusBadge(status: booking.status),
-              if (trailing != null) trailing!,
+              ?trailing,
             ],
           ),
           const SizedBox(height: 12),

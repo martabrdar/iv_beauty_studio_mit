@@ -74,7 +74,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       body = ListView.separated(
         padding: const EdgeInsets.all(20),
         itemCount: admin.users.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        separatorBuilder: (_, _) => const SizedBox(height: 10),
         itemBuilder: (context, index) {
           final user = admin.users[index];
           final count = bookings.where((b) => b.userId == user.id).length;

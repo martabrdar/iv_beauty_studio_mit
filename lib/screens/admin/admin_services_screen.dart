@@ -59,7 +59,7 @@ class AdminServicesScreen extends StatelessWidget {
             : ListView.separated(
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
                 itemCount: services.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (context, index) {
                   final service = services[index];
                   return AppCard(
